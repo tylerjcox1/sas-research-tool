@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS Vehicle Research Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --carvana-navy: #0d2240;
+    --carvana-blue: #00aee0;
+    --carvana-gold: #f5a623;
+    --carvana-light-blue: #e8f7fc;
+    --carvana-green: #27ae60;
+    --carvana-red: #e74c3c;
+    --carvana-orange: #f39c12;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --gray-900: #0f172a;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow: 0 4px 12px rgba(0,0,0,0.10);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.14);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--carvana-navy);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--carvana-blue);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .header-logo svg { width: 22px; height: 22px; fill: white; }
+  .header-title {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .header-subtitle {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .header-badge {
+    background: rgba(0,174,224,0.2);
+    border: 1px solid rgba(0,174,224,0.4);
+    color: var(--carvana-blue);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* MAIN LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--gray-200);
+    padding: 20px 0;
+    overflow-y: auto;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+  }
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    padding: 0 20px;
+    margin: 16px 0 8px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    color: var(--gray-600);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .sidebar-item:hover { background: var(--gray-50); color: var(--gray-800); }
+  .sidebar-item.active {
+    background: var(--carvana-light-blue);
+    color: var(--carvana-blue);
+    border-left-color: var(--carvana-blue);
+    font-weight: 600;
+  }
+  .sidebar-item.completed {
+    color: var(--carvana-green);
+  }
+  .sidebar-item.completed .step-dot { background: var(--carvana-green); }
+  .sidebar-item.active .step-dot { background: var(--carvana-blue); }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gray-300);
+    flex-shrink: 0;
+  }
+  .sidebar-divider {
+    height: 1px;
+    background: var(--gray-100);
+    margin: 12px 20px;
+  }
+  .vin-display {
+    background: var(--carvana-navy);
+    margin: 0 16px 16px;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .vin-display-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .vin-display-value {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--carvana-blue);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .vin-display-empty {
+    color: rgba(255,255,255,0.3);
+    font-size: 12px;
+    font-style: italic;
+  }
+
+
+  /* TOOL LAUNCH BAR */
+  .tool-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, var(--carvana-navy) 0%, #1a3a5c 100%);
+    border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+    align-items: center;
+  }
+  .tool-bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tool-btn:hover {
+    background: rgba(0,174,224,0.3);
+    border-color: rgba(0,174,224,0.5);
+    transform: translateY(-1px);
+  }
+  .tool-btn.primary-tool {
+    background: var(--carvana-blue);
+    border-color: var(--carvana-blue);
+  }
+  .tool-btn.primary-tool:hover { background: #009acc; }
+
+  /* MAIN CONTENT */
+  .main {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  /* SCREEN */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* VIN ENTRY SCREEN */
+  .vin-hero {
+    max-width: 600px;
+    margin: 40px auto;
+    text-align: center;
+  }
+  .vin-hero-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--carvana-blue), var(--carvana-navy));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px rgba(0,174,224,0.3);
+  }
+  .vin-hero-icon svg { width: 36px; height: 36px; fill: white; }
+  .vin-hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--carvana-navy);
+    margin-bottom: 8px;
+  }
+  .vin-hero p {
+    color: var(--gray-500);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+  .vin-input-group {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .vin-input {
+    flex: 1;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius);
+    outline: none;
+    transition: all 0.2s;
+    color: var(--carvana-navy);
+    background: white;
+  }
+  .vin-input:focus {
+    border-color: var(--carvana-blue);
+    box-shadow: 0 0 0 3px rgba(0,174,224,0.12);
+  }
+  .vin-input.error { border-color: var(--carvana-red); }
+  .vin-input.valid { border-color: var(--carvana-green); }
+  .vin-start-btn {
+    padding: 14px 28px;
+    background: var(--carvana-blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .vin-start-btn:hover { background: #009acc; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,174,224,0.35); }
+  .vin-error { color: var(--carvana-red); font-size: 13px; margin-top: 8px; text-align: left; }
+  .vin-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-top: 8px;
+    text-align: right;
+  }
+  .vin-counter.valid { color: var(--carvana-green); }
+  .quick-start-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 40px;
+    text-align: left;
+  }
+  .quick-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .quick-card:hover { border-color: var(--carvana-blue); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .quick-card-icon { font-size: 22px; margin-bottom: 8px; }
+  .quick-card-title { font-size: 13px; font-weight: 700; color: var(--gray-800); margin-bottom: 4px; }
+  .quick-card-desc { font-size: 12px; color: var(--gray-500); line-height: 1.4; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .page-header-left {}
+  .page-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--carvana-light-blue);
+    color: var(--carvana-blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .page-header h2 { font-size: 22px; font-weight: 700; color: var(--carvana-navy); }
+  .page-header p { color: var(--gray-500); font-size: 14px; margin-top: 4px; }
+  .resource-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--carvana-navy);
+    color: white;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .resource-link:hover { background: #1a3a5c; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 16px; }
+
+  /* STEPS */
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: var(--gray-50);
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-100);
+    transition: all 0.2s;
+  }
+  .step-item:hover { border-color: var(--gray-200); background: white; box-shadow: var(--shadow-sm); }
+  .step-number {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--carvana-navy);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-content { flex: 1; }
+  .step-text { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+  .step-text strong { color: var(--gray-900); }
+  .step-text a {
+    color: var(--carvana-blue);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .step-text a:hover { text-decoration: underline; }
+
+  /* ALERT BOXES */
+  .alert {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    border: 1px solid;
+  }
+  .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert-content { flex: 1; }
+  .alert-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .alert-text { font-size: 13px; line-height: 1.5; }
+  .alert.warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+  .alert.info {
+    background: var(--carvana-light-blue);
+    border-color: #bae6fd;
+    color: #075985;
+  }
+  .alert.danger {
+    background: #fff5f5;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .alert.success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #14532d;
+  }
+
+  /* DECISION FLOW */
+  .decision-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .decision-node {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .decision-question {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 12px;
+  }
+  .decision-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .decision-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .decision-btn.yes {
+    background: var(--carvana-green);
+    color: white;
+  }
+  .decision-btn.yes:hover { background: #219150; }
+  .decision-btn.no {
+    background: var(--carvana-red);
+    color: white;
+  }
+  .decision-btn.no:hover { background: #c0392b; }
+  .decision-btn.maybe {
+    background: var(--carvana-orange);
+    color: white;
+  }
+  .decision-btn.maybe:hover { background: #d68910; }
+  .decision-btn.neutral {
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border-color: var(--gray-200);
+  }
+  .decision-btn.neutral:hover { background: var(--gray-200); }
+  .decision-result {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .decision-result.show { display: block; }
+  .decision-result.green { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .decision-result.red { background: #fff5f5; color: #b91c1c; border: 1px solid #fecaca; }
+  .decision-result.orange { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: var(--carvana-navy);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .data-table th:first-child { border-radius: 8px 0 0 0; }
+  .data-table th:last-child { border-radius: 0 8px 0 0; }
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-700);
+    vertical-align: top;
+  }
+  .data-table tr:hover td { background: var(--gray-50); }
+  .data-table td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--carvana-navy); }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag.blue { background: var(--carvana-light-blue); color: var(--carvana-blue); }
+  .tag.green { background: #dcfce7; color: #15803d; }
+  .tag.red { background: #fee2e2; color: #b91c1c; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--gray-200);
+    background: white;
+  }
+  .check-item:hover { background: var(--gray-50); }
+  .check-item.checked { background: #f0fdf4; border-color: #bbf7d0; }
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 4px;
+    border: 2px solid var(--gray-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .check-item.checked .check-box {
+    background: var(--carvana-green);
+    border-color: var(--carvana-green);
+  }
+  .check-box-tick { color: white; font-size: 12px; display: none; }
+  .check-item.checked .check-box-tick { display: block; }
+  .check-label { font-size: 13px; color: var(--gray-700); line-height: 1.4; flex: 1; }
+  .check-item.checked .check-label { text-decoration: line-through; color: var(--gray-400); }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    background: var(--carvana-navy);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-info { flex: 1; }
+  .progress-label { font-size: 11px; font-weight: 600; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.15); border-radius: 10px; height: 6px; }
+  .progress-bar-fill { background: var(--carvana-blue); height: 6px; border-radius: 10px; transition: width 0.4s ease; }
+  .progress-step-count { font-size: 22px; font-weight: 700; white-space: nowrap; }
+  .progress-step-count span { font-size: 13px; opacity: 0.5; font-weight: 400; }
+
+  /* NAV BUTTONS */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray-200);
+  }
+  .btn {
+    padding: 11px 22px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary { background: var(--carvana-blue); color: white; }
+  .btn-primary:hover { background: #009acc; box-shadow: 0 4px 12px rgba(0,174,224,0.3); }
+  .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+  .btn-secondary:hover { background: var(--gray-200); }
+  .btn-danger { background: var(--carvana-red); color: white; }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-success { background: var(--carvana-green); color: white; }
+  .btn-success:hover { background: #219150; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray-500);
+    border: 1px solid var(--gray-200);
+  }
+  .btn-ghost:hover { background: var(--gray-50); }
+
+  /* CONTACT CARD */
+  .contact-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .contact-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--carvana-blue), var(--carvana-navy));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .contact-name { font-size: 13px; font-weight: 700; color: var(--gray-800); }
+  .contact-role { font-size: 12px; color: var(--gray-500); }
+  .contact-email { font-size: 12px; color: var(--carvana-blue); margin-top: 2px; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* SUMMARY SCREEN */
+  .summary-header {
+    text-align: center;
+    padding: 32px 0 24px;
+  }
+  .summary-icon {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--carvana-green), #16a34a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 8px 24px rgba(39,174,96,0.3);
+    font-size: 36px;
+  }
+  .summary-header h2 { font-size: 24px; font-weight: 700; color: var(--carvana-navy); }
+  .summary-header p { color: var(--gray-500); margin-top: 6px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0; }
+  .summary-stat {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .summary-stat-num { font-size: 28px; font-weight: 700; color: var(--carvana-navy); }
+  .summary-stat-label { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+
+  /* NOTES */
+  .notes-area {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px 14px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--gray-800);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-top: 8px;
+  }
+  .notes-area:focus { border-color: var(--carvana-blue); }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .screen.active { animation: fadeIn 0.25s ease; }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .quick-start-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">
+      <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+    </div>
+    <div>
+      <div class="header-title">SAS Vehicle Research Tool</div>
+      <div class="header-subtitle">Safe &amp; Secure · Inventory Control</div>
+    </div>
+  </div>
+  <div class="header-badge">Internal Tool</div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="vin-display">
+      <div class="vin-display-label">Active VIN</div>
+      <div class="vin-display-value" id="sidebar-vin"><span class="vin-display-empty">Not entered yet</span></div>
+    </div>
+
+    <div class="sidebar-section-label">Research Steps</div>
+    <div class="sidebar-item" data-screen="vin-entry" onclick="gotoScreen('vin-entry')">
+      <div class="step-dot"></div> VIN Entry
+    </div>
+    <div class="sidebar-item" data-screen="initial-check" onclick="gotoScreen('initial-check')">
+      <div class="step-dot"></div> Initial CarGo Check
+    </div>
+    <div class="sidebar-item" data-screen="source-identify" onclick="gotoScreen('source-identify')">
+      <div class="step-dot"></div> Identify Acquisition Source
+    </div>
+    <div class="sidebar-item" data-screen="auction" onclick="gotoScreen('auction')">
+      <div class="step-dot"></div> Auction Research
+    </div>
+    <div class="sidebar-item" data-screen="stc" onclick="gotoScreen('stc')">
+      <div class="step-dot"></div> STC / Trade-In Research
+    </div>
+    <div class="sidebar-item" data-screen="dmp" onclick="gotoScreen('dmp')">
+      <div class="step-dot"></div> DMP / Partner Retail
+    </div>
+    <div class="sidebar-item" data-screen="location-deep" onclick="gotoScreen('location-deep')">
+      <div class="step-dot"></div> Deep Location Research
+    </div>
+    <div class="sidebar-item" data-screen="escalation" onclick="gotoScreen('escalation')">
+      <div class="step-dot"></div> Escalation Paths
+    </div>
+    <div class="sidebar-item" data-screen="summary" onclick="gotoScreen('summary')">
+      <div class="step-dot"></div> Research Summary
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Quick Reference</div>
+    <div class="sidebar-item" onclick="gotoScreen('whitelist')">
+      <div class="step-dot"></div> ADESA Whitelist
+    </div>
+    <div class="sidebar-item" onclick="gotoScreen('contacts')">
+      <div class="step-dot"></div> Contact Sheet
+    </div>
+    <div class="sidebar-item" onclick="gotoScreen('fraud-guide')">
+      <div class="step-dot"></div> Fraud Reference
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ===================== VIN ENTRY ===================== -->
+    <div class="screen active" id="screen-vin-entry">
+      <div class="vin-hero">
+        <div class="vin-hero-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        </div>
+        <h1>Vehicle Research Workflow</h1>
+        <p>Enter a VIN to begin the step-by-step research process. This tool guides you through Carvana's SAS Vehicle Research Guide — from initial CarGo check to final resolution.</p>
+
+        <div class="vin-input-group">
+          <input type="text" class="vin-input" id="vin-input" placeholder="Enter 17-digit VIN..." maxlength="17"
+            oninput="onVinInput(this)" onkeydown="if(event.key==='Enter')startResearch()">
+          <button class="vin-start-btn" onclick="startResearch()">Start Research →</button>
+        </div>
+        <div class="vin-counter" id="vin-counter">0 / 17 characters</div>
+        <div class="vin-error" id="vin-error" style="display:none"></div>
+
+        <div class="quick-start-grid">
+          <div class="quick-card" onclick="jumpTo('auction')">
+            <div class="quick-card-icon">🏛️</div>
+            <div class="quick-card-title">Auction Vehicle</div>
+            <div class="quick-card-desc">ARB, AuctionTrac, ADESA or Manheim research</div>
+          </div>
+          <div class="quick-card" onclick="jumpTo('stc')">
+            <div class="quick-card-icon">🔑</div>
+            <div class="quick-card-title">STC / Trade-In</div>
+            <div class="quick-card-desc">Never scanned STCs, CAM research, title issues</div>
+          </div>
+          <div class="quick-card" onclick="jumpTo('dmp')">
+            <div class="quick-card-icon">🤝</div>
+            <div class="quick-card-title">DMP / Partner</div>
+            <div class="quick-card-desc">Hertz/Avis, dealer marketplace units</div>
+          </div>
+          <div class="quick-card" onclick="jumpTo('location-deep')">
+            <div class="quick-card-icon">📍</div>
+            <div class="quick-card-title">GOA / Impound</div>
+            <div class="quick-card-desc">Gone on arrival, towed, impounded units</div>
+          </div>
+          <div class="quick-card" onclick="jumpTo('fraud-guide')">
+            <div class="quick-card-icon">⚠️</div>
+            <div class="quick-card-title">Fraud Research</div>
+            <div class="quick-card-desc">VIN swap, payment kiting, stolen, title washing</div>
+          </div>
+          <div class="quick-card" onclick="jumpTo('contacts')">
+            <div class="quick-card-icon">📋</div>
+            <div class="quick-card-title">Contact Sheet</div>
+            <div class="quick-card-desc">SAS stakeholders, regions, email directory</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== INITIAL CARGO CHECK ===================== -->
+    <div class="screen" id="screen-initial-check">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 15%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 1 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">🚦 First Action</div>
+          <h2>Initial CarGo Check</h2>
+          <p>Always verify in CarGo before doing any further research — Tableau reports can be delayed.</p>
+        </div>
+        <button class="resource-link" data-tool="cargo" onclick="openTool('cargo')">🚚 Open CarGo with VIN →</button>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="tool-btn" onclick="openTool('vinni')">🔍 Vinni</button>
+        <button class="tool-btn" onclick="openTool('ir2')">📊 IR 2.0</button>
+        <button class="tool-btn" onclick="openTool('cam')">📁 CAM</button>
+      </div>
+      <div class="alert info">
+        <div class="alert-icon">💡</div>
+        <div class="alert-content">
+          <div class="alert-title">Critical First Step</div>
+          <div class="alert-text">Run the VIN in <strong>CarGo</strong> before researching in ANY other tool. Tableau reports are delayed — a vehicle may already be scanned and reconciled.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> CarGo Research Steps</div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <div class="step-text">Navigate to <strong><a href="#" onclick="openTool('cargo');return false;">CarGo</a></strong> and use the search bar at the top to search by VIN (minimum 6 digits required).</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <div class="step-text">Review <strong>Transportation Details</strong> — check associated trips, actual departure/arrival, and current location.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <div class="step-text">Check <strong>Scan History</strong> tab — review all scan events, timestamps, and source locations.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <div class="step-text">Review <strong>Hold History</strong> tab — determine if any holds are active that could affect the vehicle's status.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">5</div>
+            <div class="step-content">
+              <div class="step-text">Verify the <strong>CA Tag</strong> was created correctly — a bad/malformed tag will not scan properly.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">❓</span> CarGo Result Decision</div>
+        <div class="decision-flow">
+          <div class="decision-node">
+            <div class="decision-question">Was the vehicle recently scanned in CarGo?</div>
+            <div class="decision-options">
+              <button class="decision-btn yes" onclick="showDecision(this, 'result-scanned')">✅ Yes — Recently Scanned</button>
+              <button class="decision-btn no" onclick="showDecision(this, 'result-not-scanned'); setTimeout(() => gotoScreen('source-identify'), 1200)">❌ No — Not Found / Old Scan</button>
+            </div>
+            <div class="decision-result green" id="result-scanned">
+              ✅ <strong>Vehicle is likely reconciled.</strong> Confirm the scan location matches expected location. If the unit shows as unreconciled in IR 2.0 despite a recent scan, submit vehicle notes in IR 2.0 and flag for further review. The Tableau report may simply need time to refresh.
+            </div>
+            <div class="decision-result red" id="result-not-scanned">
+              🔍 <strong>Proceed to deeper research.</strong> The vehicle has not been recently scanned. Continue through this workflow to identify acquisition source and investigate further. Check the CA Tag for errors.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('vin-entry')">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('source-identify')">Continue: Identify Source →</button>
+      </div>
+    </div>
+
+    <!-- ===================== SOURCE IDENTIFY ===================== -->
+    <div class="screen" id="screen-source-identify">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 28%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 2 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">🔎 Identify</div>
+          <h2>Identify Acquisition Source</h2>
+          <p>Determine where this vehicle came from to route your research correctly.</p>
+        </div>
+        <button class="resource-link" data-tool="vinni" onclick="openTool('vinni')">🔍 Open Vinni with VIN →</button>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('vinni')">🔍 Vinni</button>
+        <button class="tool-btn" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="tool-btn" onclick="openTool('cam')">📁 CAM</button>
+        <button class="tool-btn" onclick="openTool('carma')">🗂️ Carma</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🔍</span> Use Vinni to Identify Source</div>
+        <div class="alert info" style="margin-bottom:0">
+          <div class="alert-icon">💡</div>
+          <div class="alert-content">
+            <div class="alert-title">Vinni Chrome Extension</div>
+            <div class="alert-text"><strong>Vinni</strong> provides more information than CarGo or Carli alone. You must be on the <strong>Carvana network / VPN</strong> to use it. Install via Chrome Webstore and pin it for quick access. Enter VIN or Stock # to see: Acquisition Source, Status, Location, Production details, and more.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📂</span> Select Acquisition Source</div>
+        <p style="font-size:13px;color:var(--gray-500);margin-bottom:16px;">Select the vehicle's acquisition source to go directly to the correct research path:</p>
+        <div class="decision-options" style="gap:10px;flex-direction:column">
+          <button class="decision-btn" style="background:var(--carvana-navy);color:white;text-align:left;padding:14px 18px;" onclick="gotoScreen('auction')">
+            🏛️ <strong>Auction</strong> — ADESA, Manheim, or other auction purchase
+          </button>
+          <button class="decision-btn" style="background:var(--carvana-navy);color:white;text-align:left;padding:14px 18px;" onclick="gotoScreen('stc')">
+            🔑 <strong>STC / Trade-In</strong> — Sell to Carvana or customer trade
+          </button>
+          <button class="decision-btn" style="background:var(--carvana-navy);color:white;text-align:left;padding:14px 18px;" onclick="gotoScreen('dmp')">
+            🤝 <strong>DMP / Partner Retail</strong> — Hertz, Avis, or Dealer Marketplace
+          </button>
+          <button class="decision-btn" style="background:var(--gray-600);color:white;text-align:left;padding:14px 18px;" onclick="gotoScreen('location-deep')">
+            ❓ <strong>Unknown / VNF</strong> — VIN not found or source unclear
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('initial-check')">← Back</button>
+      </div>
+    </div>
+
+    <!-- ===================== AUCTION ===================== -->
+    <div class="screen" id="screen-auction">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 45%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 3 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">🏛️ Auction</div>
+          <h2>Auction Vehicle Research</h2>
+          <p>Research for units purchased at ADESA, Manheim, or other auction sources.</p>
+        </div>
+        <button class="resource-link" data-tool="auctiontrac" onclick="openTool('auctiontrac')">🏷️ Open AuctionTrac + Copy VIN →</button>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="tool-btn" onclick="openTool('auctiontrac')">🏷️ AuctionTrac + Copy VIN</button>
+        <button class="tool-btn" onclick="openTool('manheim')">🗺️ Manheim + Copy VIN</button>
+        <button class="tool-btn" onclick="openTool('jira_arb')">⚖️ Jira ARB Search</button>
+        <button class="tool-btn" onclick="openTool('tableau_3p')">📊 3P Transport Report</button>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">🏷️</span> ADESA AuctionTrac Steps</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Sign into AuctionTrac using your <strong>Carvana credentials</strong> (Google Sign-in).</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Select the <strong>correct ADESA location</strong> in the top-right dropdown before searching.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Type or paste VIN into the <strong>Vehicle Quick Find</strong> search bar.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content"><div class="step-text">Check the result for <strong>RFID/CA Tag info</strong> and location (beacons are no longer used).</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">5</div>
+              <div class="step-content"><div class="step-text">Verify the unit is checked into a <strong>whitelisted Carvana account</strong> — see whitelist reference.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">🗺️</span> Manheim Lot Vision Steps</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Go to <strong>Manheim Locations</strong> in the top-left of the Manheim homepage.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Search by <strong>State or Location name</strong> to find the right Manheim site.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Click <strong>Lot Vision</strong> once the location is selected.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content"><div class="step-text">Enter VIN — <strong>VIN must be checked in</strong> to Manheim's system to populate results.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">⚖️</span> Arbitration Research (ARB)</div>
+        <div class="alert warning">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-content">
+            <div class="alert-title">Many Auction Units End Up in ARB Status</div>
+            <div class="alert-text">Getting access to ARB tickets allows for much quicker research. Contact the Arb member on the ticket for updates.</div>
+          </div>
+        </div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content"><div class="step-text">Open <strong>Jira</strong> → Issues → <strong>Search for Issues</strong>.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content"><div class="step-text">Search by <strong>VIN</strong> (preferred — most tickets may not have stock # attached).</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content"><div class="step-text">Check notes for vehicle and transport updates. Contact <strong>Arbitrations team</strong> for sale questions, <strong>Brokerage</strong> for transport/ETA questions.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content"><div class="step-text">Use <strong>3rd Party Transport – Vehicles In Transit</strong> Tableau report for additional transport status information.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span> 3rd Party Transport Check</div>
+        <div class="checklist" id="auction-checklist">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Ran VIN in CarGo first to confirm not recently scanned</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Checked AuctionTrac at correct ADESA location</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Verified unit is in a whitelisted Carvana account</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Checked 3rd Party Transport Tableau report for transit status</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Searched Jira for open ARB/arbitration tickets</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Partnered with Dispatch/Brokerage if transport status unclear</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('source-identify')">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('location-deep')">Continue: Deep Research →</button>
+        <button class="btn btn-success" onclick="gotoScreen('summary')">Mark Complete →</button>
+      </div>
+    </div>
+
+    <!-- ===================== STC ===================== -->
+    <div class="screen" id="screen-stc">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 45%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 3 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">🔑 STC / Trade</div>
+          <h2>STC / Trade-In Research</h2>
+          <p>Research for never-scanned STCs, trade-in vehicles, and CAM-based investigations.</p>
+        </div>
+        <button class="resource-link" data-tool="cam" onclick="openTool('cam')">📁 Open CAM with VIN →</button>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('cam')">📁 CAM</button>
+        <button class="tool-btn" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="tool-btn" onclick="openTool('carma_lien')">💰 Carma Lien Payoff</button>
+        <button class="tool-btn" onclick="openTool('towbook')">🚛 Towbook + Copy VIN</button>
+        <button class="tool-btn" onclick="openTool('ir2')">📊 IR 2.0</button>
+      </div>
+      <div class="alert info">
+        <div class="alert-icon">📊</div>
+        <div class="alert-content">
+          <div class="alert-title">90% Resolved in CAM</div>
+          <div class="alert-text">The vast majority of STC research (90%) will be completed within CAM. The remaining 10% requires deeper investigation with business partners.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">📁</span> CAM Research Steps</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Open <strong><a href="#" onclick="openTool('cam');return false;">CAM (STC Acquisition Manager)</a></strong> and search by VIN, AID, Customer Email, or Phone. VIN will be copied to clipboard.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Review <strong>Lien Summary & Loan Details</strong> — determine if Carvana holds financial interest.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">In <strong><a href="#" onclick="openTool('cam');return false;">CAM</a></strong>, check <strong>STC/Trade Status</strong>, Offer Value, and Activities/Notes for event history.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content"><div class="step-text">If <strong>Negative Equity</strong>: requires loan + 10-day payoff. Use tracking number to confirm receipt.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">5</div>
+              <div class="step-content"><div class="step-text">Submit vehicle notes in <strong><a href="#" onclick="openTool('ir2');return false;">IR 2.0</a></strong> — keeping accurate records is vital. VIN will be copied to clipboard.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">🏷️</span> Never Scanned STC Tips</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Open <strong><a href="#" onclick="openTool('ir2');return false;">IR 2.0</a></strong> → filter Exception Type → select ONLY <strong>"STC-Never Scanned"</strong>, set sliders to 0, use 1-day threshold.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Confirm in <strong><a href="#" onclick="openTool('towbook');return false;">Towbook</a></strong> (UN: SAStowbook / PW: Carvana123.) if vehicle was towed and current status.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Review STC images in <strong><a href="#" onclick="openTool('cam');return false;">CAM</a></strong> — can you see a hauler? Could advocate have taken unit back? Was CA Tag placed on unit?</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content"><div class="step-text">If 10% deeper research needed: email the hub, CC SAS Area Manager / SAS Manager. Leave notes in <strong><a href="#" onclick="openTool('ir2');return false;">IR 2.0</a></strong>.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">💰</span> Lien Payoff Research</div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content"><div class="step-text">Use <strong><a href="#" onclick="openTool('carma_lien');return false;">Carma Lien Payoff</a></strong> to search by VIN, Stock Number, CX Email, or AID for full payoff details. VIN copied to clipboard.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content"><div class="step-text">Review: Payoff Name, Payoff Status, On Hold Reason, Payoff Type, Payment Method, Shortfall Amount.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content"><div class="step-text">If Carvana holds interest but does not have the unit: submit a ticket to <strong>Treasury (Problem Payoffs – AP ONLY)</strong>. Select: <em>STC PE Overpayment</em> or <em>Loan Reinstatement</em>. First check <strong><a href="#" onclick="openTool('cam');return false;">CAM</a></strong> for existing tickets.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">✅</span> STC Research Checklist</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Ran VIN in CarGo first — confirmed not recently scanned</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Searched in CAM — reviewed event notes and STC status</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Checked Lien Summary & Loan Details for financial interest</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Confirmed in Towbook if vehicle was towed</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Verified CA Tag was correctly created and placed on unit</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Left notes on customer account in IR 2.0</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Escalated to hub/SAS Manager if required (10% cases)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('source-identify')">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('location-deep')">Continue: Deep Research →</button>
+        <button class="btn btn-success" onclick="gotoScreen('summary')">Mark Complete →</button>
+      </div>
+    </div>
+
+    <!-- ===================== DMP ===================== -->
+    <div class="screen" id="screen-dmp">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 45%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 3 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">🤝 DMP</div>
+          <h2>DMP / Partner Retail Research</h2>
+          <p>Research for Hertz, Avis, and Carvana Dealer Marketplace vehicles.</p>
+        </div>
+        <button class="resource-link" data-tool="dmp" onclick="openTool('dmp')">🤝 Open DMP with VIN →</button>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="tool-btn" onclick="openTool('dmp')">🤝 DMP Marketplace</button>
+        <button class="tool-btn" onclick="openTool('vinni')">🔍 Vinni</button>
+      </div>
+      <div class="alert danger">
+        <div class="alert-icon">🚫</div>
+        <div class="alert-content">
+          <div class="alert-title">Do NOT Release Partner Retail Without Approval</div>
+          <div class="alert-text">Do <strong>not</strong> release partner retail (Hertz/Avis) vehicles without prior approval from the Partner Direct team at <strong>dl-marketplace-retail-recon@carvana.com</strong>. Releasing without their knowledge will result in an unreconciled unit.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> DMP Research Steps</div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content"><div class="step-text">Always run VIN in <strong>CarGo first</strong> to confirm vehicle was not scanned (reporting can be delayed).</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content"><div class="step-text">Search the VIN in <strong>Carvana Dealer Marketplace</strong> — confirm status of vehicle.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content"><div class="step-text">If unit does not have an update or scan: <strong>Partner with DMP team</strong>. Reach out to Hub only if vehicle is NOT already being researched by Partnership team.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content"><div class="step-text">Always <strong>CC Partnership team</strong> on any communications regarding DMP units.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">5</div>
+            <div class="step-content"><div class="step-text">For Hertz/Avis: confirm with <strong>Partner Direct team</strong> before any release. Units slated for return are managed by Partner Direct and 3rd-party carriers.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">✅</span> DMP Research Checklist</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Ran VIN in CarGo first</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Searched VIN in Carvana Dealer Marketplace</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Partnered with DMP team (CC Partnership team)</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box"><span class="check-box-tick">✓</span></div>
+            <div class="check-label">Confirmed with Partner Direct before any Hertz/Avis release</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('source-identify')">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('location-deep')">Continue: Deep Research →</button>
+        <button class="btn btn-success" onclick="gotoScreen('summary')">Mark Complete →</button>
+      </div>
+    </div>
+
+    <!-- ===================== DEEP LOCATION RESEARCH ===================== -->
+    <div class="screen" id="screen-location-deep">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 62%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 4 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">📍 Location</div>
+          <h2>Deep Location Research</h2>
+          <p>GOA, impound, Carli, SSRS, and extended location investigation tools.</p>
+        </div>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="tool-btn" onclick="openTool('carli')">🏭 Carli</button>
+        <button class="tool-btn" onclick="openTool('towbook')">🚛 Towbook + Copy VIN</button>
+        <button class="tool-btn" onclick="openTool('nhtsa')">🔢 NHTSA VIN Decoder</button>
+        <button class="tool-btn" onclick="openTool('carfax')">📋 Carfax</button>
+        <button class="tool-btn" onclick="openTool('tableau_tw')">📊 Towbook Report</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🚨</span> GOA — Gone on Arrival (Highest Risk)</div>
+        <div class="alert danger">
+          <div class="alert-icon">🚨</div>
+          <div class="alert-content">
+            <div class="alert-title">GOAs Require IMMEDIATE Attention</div>
+            <div class="alert-text">GOA vehicles are the most AT-RISK. Do not delay investigation. File a Police Report and Riskonnect claim if vehicle cannot be located.</div>
+          </div>
+        </div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content"><div class="step-text">Confirm vehicle has NOT received a scan in CarGo before beginning GOA research.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content"><div class="step-text">Use <strong><a href="#" onclick="openTool('towbook');return false;">Towbook</a></strong> (UN: SAStowbook / PW: Carvana123.) — confirm if tow carrier went to the correct location vs. STC acceptance pictures and Google Maps.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content"><div class="step-text">Confirm if vehicle was in a <strong>tow-away zone</strong> or area prone to roaming tow trucks.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content"><div class="step-text">Reach out to <strong>MOps team</strong> to confirm if vehicle was moved to secondary location.</div></div>
+          </div>
+          <div style="margin:14px 0 10px;padding:12px 16px;background:linear-gradient(90deg,#0d2240,#1a3a5c);border-radius:8px;display:flex;align-items:center;gap:12px">
+            <span style="font-size:22px">📞</span>
+            <div>
+              <div style="color:white;font-size:13px;font-weight:700">Stop here — Contact your Inventory Control Coordinator</div>
+              <div style="color:rgba(255,255,255,0.6);font-size:12px;margin-top:3px">Report your findings from steps 1–4. Your IC Coordinator will take over and complete steps 5–8.</div>
+            </div>
+          </div>
+          <div class="step-item" style="border-left:3px solid var(--carvana-blue)">
+            <div class="step-number" style="background:var(--carvana-blue)">5</div>
+            <div class="step-content"><div class="step-text"><strong style="color:var(--carvana-blue)">IC Coordinator:</strong> Reach out to <strong>Customer</strong> to confirm if vehicle was picked up.</div></div>
+          </div>
+          <div class="step-item" style="border-left:3px solid var(--carvana-blue)">
+            <div class="step-number" style="background:var(--carvana-blue)">6</div>
+            <div class="step-content"><div class="step-text"><strong style="color:var(--carvana-blue)">IC Coordinator:</strong> Speak with <strong>local businesses</strong> near the towed location. Confirm with <strong>Local PD</strong> if vehicle was impounded.</div></div>
+          </div>
+          <div class="step-item" style="border-left:3px solid var(--carvana-blue)">
+            <div class="step-number" style="background:var(--carvana-blue)">7</div>
+            <div class="step-content"><div class="step-text"><strong style="color:var(--carvana-blue)">IC Coordinator:</strong> If impounded, collect all impound yard info and submit a <strong>3P Tow STC/Return/DMP Jira ticket</strong> (operable) or <strong>Inoperable Backhaul Tow Jira ticket</strong> (inoperable).</div></div>
+          </div>
+          <div class="step-item" style="border-left:3px solid var(--carvana-blue)">
+            <div class="step-number" style="background:var(--carvana-blue)">8</div>
+            <div class="step-content"><div class="step-text"><strong style="color:var(--carvana-blue)">IC Coordinator:</strong> If vehicle cannot be located, partner with Local MOps + SAS Area/Site Manager → file a <strong>Police Report</strong> for missing vehicle + submit a <strong>Riskonnect claim</strong>.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">🏭</span> Carli — Recon / Repair Status</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Open <strong>Carli Dashboard</strong>. Set location to vehicle's last known location (top-left dropdown).</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Use <strong>Recon Portal</strong> for vehicles actively in Recon WIP.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Use <strong>Repair Portal</strong> for Post-Production or returned vehicles.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">📊</span> SSRS Research Tools</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text"><strong>Vehicle Lookup</strong> — day-to-day history, PID, location, and status. Best for Return-status units.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text"><strong>Inventory Search Tool 2.0</strong> — all stock numbers for VIN, acquisition info, TERMINAL status.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text"><strong>What Is This Car? (Wholesale)</strong> — IS TERMINAL status: TRUE = sold, FALSE = active.</div></div>
+            </div>
+          </div>
+          <div class="alert warning" style="margin-top:12px;margin-bottom:0">
+            <div class="alert-icon">🔒</div>
+            <div class="alert-content"><div class="alert-text">Must be on <strong>Carvana VPN/Network</strong> to use SSRS tools.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🏛️</span> Impound Unit Reporting</div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content"><div class="step-text">Submit <strong>Report Impound/Towed Vehicle</strong> in ServiceNow. Be as detailed as possible — each state has different laws on how long a vehicle can stay before it can be legally sold.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content"><div class="step-text">Include: VIN, Aclaimant #, Police Report # (if applicable), Impound Yard name/address/contact, cost to pick up + daily fee.</div></div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content"><div class="step-text">Upload documents from tow company + copy of title (use <strong>Title Lookup Tool</strong>). If title flip needed: submit <strong>Title Ops Jira ticket</strong>.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('source-identify')">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('escalation')">Continue: Escalation →</button>
+        <button class="btn btn-success" onclick="gotoScreen('summary')">Mark Complete →</button>
+      </div>
+    </div>
+
+    <!-- ===================== ESCALATION ===================== -->
+    <div class="screen" id="screen-escalation">
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label">Research Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 80%"></div></div>
+        </div>
+        <div class="progress-step-count">Step 5 <span>/ 7</span></div>
+      </div>
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">📤 Escalation</div>
+          <h2>Escalation Paths</h2>
+          <p>When and how to escalate based on research findings.</p>
+        </div>
+      </div>
+
+
+      <div class="tool-bar">
+        <span class="tool-bar-label">🔗 Open with VIN</span>
+        <button class="tool-btn primary-tool" onclick="openTool('jira_vmt')">📋 VMT Jira</button>
+        <button class="tool-btn" onclick="openTool('cam')">📁 CAM (Payoff Check)</button>
+        <button class="tool-btn" onclick="openTool('jira_vnf')">🔎 VNF Ticket</button>
+        <button class="tool-btn" onclick="openTool('nhtsa')">🔢 NHTSA VIN Decoder</button>
+        <button class="tool-btn" onclick="openTool('carma')">🗂️ Carma</button>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">📋</span> VMT — Vehicle Status Changes</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">✓</div>
+              <div class="step-content"><div class="step-text"><strong>Submit VMT when:</strong> Dupe stock created, STC/Trade returned to customer, vehicle needs status change to Frontline or removal from site.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">✗</div>
+              <div class="step-content"><div class="step-text"><strong>Do NOT submit VMT for:</strong> Updating scans, removing from exception list, rogue tag scans, arbitration questions.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">💰</span> Treasury Operations</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Check if payoff was sent in <strong>CAM Case Details</strong>.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">If funds need to be returned: submit <strong>Problem Payoffs (AP ONLY)</strong> — select error type: <em>STC PE Overpayment</em> or <em>Loan Reinstatement</em>.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Contact: <strong>dl-treasuryops-mainemail@carvana.com</strong> / Allie Ramirez</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">⚖️</span> Legal Escalation</div>
+          <div class="alert warning" style="margin-bottom:12px">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-content"><div class="alert-text">Inventory Coordinators: <strong>Partner with leadership first</strong> before contacting Legal.</div></div>
+          </div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Check for open <strong>Exec Res ticket</strong> in CAM/Carma before submitting Legal.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">If unsuccessful: submit Riskonnect + contact <strong>legal@carvana.com</strong>.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Ensure Titles is notified — all Title & Reg work should be <strong>stopped</strong>.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">🔎</span> VNF — Vehicle Not Found</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">Verify VIN is <strong>17 digits</strong>. Use <strong>NHTSA VIN Decoder</strong> to confirm it's a valid VIN.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Search in <strong>CAM</strong> — confirm Acquisition ID. Did we receive the VIN on the paperwork?</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">If VIN mismatch: email <strong>dl-stc-leadership@carvana.com</strong> requesting VIN correction with correct VIN.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content"><div class="step-text">If VIN is correct but still not appearing: submit <strong>VNF Jira ticket</strong> to VMT to review.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('location-deep')">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('summary')">Continue: Summary →</button>
+      </div>
+    </div>
+
+    <!-- ===================== SUMMARY ===================== -->
+    <div class="screen" id="screen-summary">
+      <div class="summary-header">
+        <div class="summary-icon">📋</div>
+        <h2>Research Summary</h2>
+        <p>Document your findings and resolution for VIN: <strong id="summary-vin-display">—</strong></p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📝</span> Resolution Notes</div>
+        <p style="font-size:13px;color:var(--gray-500);">Document what was found and actions taken. These notes should be submitted in IR 2.0.</p>
+        <textarea class="notes-area" id="research-notes" placeholder="Enter resolution notes here... (e.g. Vehicle confirmed at ADESA Birmingham, CA Tag CA4100899, in Sale Lane 17. Contacted ADESA site to initiate scan update. Scan completed 05/10/2026.)"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span> Resolution Status</div>
+        <div class="decision-options" style="gap:10px;flex-wrap:wrap">
+          <button class="decision-btn" id="res-btn-1" style="background:var(--carvana-green);color:white" onclick="setResolution('Vehicle Located & Scanned', this)">✅ Vehicle Located & Scanned</button>
+          <button class="decision-btn" id="res-btn-2" style="background:var(--carvana-blue);color:white" onclick="setResolution('Rebuild Ticket Submitted', this)">🔁 Rebuild Ticket Submitted</button>
+          <button class="decision-btn" id="res-btn-3" style="background:var(--carvana-orange);color:white" onclick="setResolution('Aclaimant Filed', this)">📂 Aclaimant Filed</button>
+          <button class="decision-btn" id="res-btn-4" style="background:var(--carvana-red);color:white" onclick="setResolution('Escalated / In Progress', this)">🔺 Escalated / In Progress</button>
+        </div>
+        <div id="resolution-display" style="display:none;margin-top:12px;padding:10px 14px;background:var(--gray-50);border-radius:8px;font-size:13px;color:var(--gray-700)">
+          Current Resolution: <strong id="resolution-text"></strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🔗</span> Quick Actions</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="resource-link" data-tool="ir2" onclick="openTool('ir2')">📊 IR 2.0 with VIN →</button>
+          <button class="resource-link" data-tool="cam" onclick="openTool('cam')">📁 CAM with VIN →</button>
+          <button class="resource-link" data-tool="cargo" onclick="openTool('cargo')">🚚 CarGo with VIN →</button>
+          <button class="resource-link" data-tool="jira_vnf" onclick="openTool('jira_vnf')">🎫 Submit VNF Ticket →</button>
+          <button class="resource-link" data-tool="jira_arb" onclick="openTool('jira_arb')">📋 Search Jira for VIN →</button>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="gotoScreen('escalation')">← Back to Escalation</button>
+        <button class="btn btn-primary" onclick="copyNotes()">📋 Copy Notes</button>
+        <button class="btn btn-ghost" onclick="resetTool()">🔄 New VIN Research</button>
+      </div>
+    </div>
+
+    <!-- ===================== ADESA WHITELIST ===================== -->
+    <div class="screen" id="screen-whitelist">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">📋 Reference</div>
+          <h2>ADESA Whitelisted Accounts</h2>
+          <p>Always verify the unit is checked into the correct Carvana account. If not, it will not scan or update properly.</p>
+        </div>
+      </div>
+
+      <div class="alert warning">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-content">
+          <div class="alert-title">Verify Account Before Flagging as Issue</div>
+          <div class="alert-text">If a unit is in the wrong account, it will not scan or update properly to Carvana's systems. Contact the Adesa site via S&S Site Wiki if a change is needed.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> Known Whitelisted Accounts</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Account Code</th><th>Account Name</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A65M7</td><td>Carvana Retail</td><td>3PR program WIP and completed work</td></tr>
+            <tr><td>A65UB</td><td>Carvana ACCESS</td><td>Wholesale Vehicles sold through ADESA Clear. CR Done</td></tr>
+            <tr><td>A66E0</td><td>Carvana ACCESS</td><td>Wholesale vehicles being logged in and offered on Carvana Access. No CR done</td></tr>
+            <tr><td>A666J</td><td>Carvana Front Line Storage</td><td>Held for retail frontline units until moved by logistics. Post-production repairs. No CR done. Usually not beaconed</td></tr>
+            <tr><td>A65XC</td><td>Carvana Market Ops</td><td>Market Ops inventory for pre-delivery. Post-production repairs. No CR done</td></tr>
+            <tr><td>A665Q</td><td>CARVANA Remarketing</td><td>WS sale day units — in-lane wholesale sale vehicles at pilot locations</td></tr>
+            <tr><td>A666M</td><td>Carvana Logistics Storage</td><td>Storage of stinger trucks, truck and trailer. No CR done</td></tr>
+            <tr><td>A66JM</td><td>ACM-Retail Recon by Carvana</td><td>ACM process buying/recon account</td></tr>
+            <tr><td>A66MA</td><td>ACM-Retail Recon by Carvana</td><td>Selling account for the direct sale to ACM</td></tr>
+            <tr><td>A65XO</td><td>111 Remarketing</td><td>New account for wholesale remarketing units</td></tr>
+            <tr><td>A664C</td><td>Hertz</td><td>Hertz partner retail account</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="history.back()">← Back</button>
+        <button class="btn btn-primary" onclick="gotoScreen('auction')">Go to Auction Research →</button>
+      </div>
+    </div>
+
+    <!-- ===================== CONTACTS ===================== -->
+    <div class="screen" id="screen-contacts">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">📞 Contacts</div>
+          <h2>SAS Contact Sheet</h2>
+          <p>Key inventory control stakeholders and their contact information.</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="contact-card">
+          <div class="contact-avatar">CB</div>
+          <div>
+            <div class="contact-name">Christina Baker</div>
+            <div class="contact-role">Associate Director – Field S&S West</div>
+            <div class="contact-email">christina.baker@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">PM</div>
+          <div>
+            <div class="contact-name">Paul Matthews</div>
+            <div class="contact-role">Associate Director – Field S&S North</div>
+            <div class="contact-email">paul.matthews@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">MM</div>
+          <div>
+            <div class="contact-name">Mike Mueller</div>
+            <div class="contact-role">Associate Director – Field S&S South</div>
+            <div class="contact-email">mike.mueller@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">SV</div>
+          <div>
+            <div class="contact-name">Sam Van Lear</div>
+            <div class="contact-role">Manager – Field S&S Megasite Region</div>
+            <div class="contact-email">samuel.vanlear@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">JN</div>
+          <div>
+            <div class="contact-name">Jayson Nixon</div>
+            <div class="contact-role">Associate Director – Safe and Secure</div>
+            <div class="contact-email">jayson.nixon@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">TC</div>
+          <div>
+            <div class="contact-name">Tyler Cox</div>
+            <div class="contact-role">Manager – S&S Inventory Control</div>
+            <div class="contact-email">thomas.rowland@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">SO</div>
+          <div>
+            <div class="contact-name">Stephanie O'Brien</div>
+            <div class="contact-role">Specialist – Inventory Control S&S</div>
+            <div class="contact-email">stephanie.obrien@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">DK</div>
+          <div>
+            <div class="contact-name">Delaney Kim</div>
+            <div class="contact-role">Specialist – Inventory Control S&S</div>
+            <div class="contact-email">delaney.kim@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">JL</div>
+          <div>
+            <div class="contact-name">Julisa Lubio</div>
+            <div class="contact-role">Coordinator – Inventory Control S&S South</div>
+            <div class="contact-email">julisa.lubio@carvana.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-avatar">AM</div>
+          <div>
+            <div class="contact-name">Ashley Martinez</div>
+            <div class="contact-role">Specialist – Inventory Control S&S West</div>
+            <div class="contact-email">ashley.martinez@carvana.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title"><span class="icon">📧</span> Key Distribution Lists</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+          <div style="padding:8px 12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <strong>Treasury Ops:</strong> dl-treasuryops-mainemail@carvana.com
+          </div>
+          <div style="padding:8px 12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <strong>Legal:</strong> legal@carvana.com
+          </div>
+          <div style="padding:8px 12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <strong>Fraud / STC Investigations:</strong> stcinvestigations@carvana.com
+          </div>
+          <div style="padding:8px 12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <strong>DMP Partner Retail Recon:</strong> dl-marketplace-retail-recon@carvana.com
+          </div>
+          <div style="padding:8px 12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <strong>STC Leadership:</strong> dl-stc-leadership@carvana.com
+          </div>
+          <div style="padding:8px 12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <strong>Inventory Titles:</strong> dl-inventory-titles@carvana.com
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-primary" onclick="gotoScreen('vin-entry')">← Back to Home</button>
+      </div>
+    </div>
+
+    <!-- ===================== FRAUD GUIDE ===================== -->
+    <div class="screen" id="screen-fraud-guide">
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="page-tag">⚠️ Fraud</div>
+          <h2>Fraud Research Reference</h2>
+          <p>Protocols for handling suspected fraud cases.</p>
+        </div>
+      </div>
+
+      <div class="alert danger">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-content">
+          <div class="alert-title">Notify Treasury Before Seizure or Surrender</div>
+          <div class="alert-text">Always notify Treasury Operations of any fraud possibilities <strong>BEFORE</strong> a unit is seized or surrendered. If surrendered, document: reason, date, agent/company that took the unit, and copy of any inspection report.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">🔍</span> Types of Fraud</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="padding:10px 14px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px;font-size:13px">
+              <strong style="color:#b91c1c">🔀 STC VIN Swap</strong><br>
+              <span style="color:var(--gray-600)">Unit collected at STC appointment is different than VIN on paperwork.</span>
+            </div>
+            <div style="padding:10px 14px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px;font-size:13px">
+              <strong style="color:#b91c1c">💸 Payment Kiting</strong><br>
+              <span style="color:var(--gray-600)">Fraudulent payment manipulation.</span>
+            </div>
+            <div style="padding:10px 14px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px;font-size:13px">
+              <strong style="color:#b91c1c">🚗 Stolen Vehicle</strong><br>
+              <span style="color:var(--gray-600)">Vehicle reported as or confirmed stolen.</span>
+            </div>
+            <div style="padding:10px 14px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px;font-size:13px">
+              <strong style="color:#b91c1c">📄 Title Washing</strong><br>
+              <span style="color:var(--gray-600)">Title has been manipulated or re-titled to hide history.</span>
+            </div>
+            <div style="padding:10px 14px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px;font-size:13px">
+              <strong style="color:#b91c1c">🔢 VIN Cloning</strong><br>
+              <span style="color:var(--gray-600)">VIN from a legitimate vehicle applied to a stolen one.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">📤</span> Fraud Reporting Steps</div>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content"><div class="step-text">For Treasury fraud concern: submit ticket via Jira Treasury Fraud Portal.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content"><div class="step-text">Email <strong>stcinvestigations@carvana.com</strong> with ALL information discovered about the unit.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content"><div class="step-text">Notify <strong>Treasury Operations FIRST</strong> before any unit is seized or surrendered.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content"><div class="step-text">If surrendered, document: reason, date, agent/company, copy of inspection report.</div></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button class="resource-link" data-tool="jira_fraud" onclick="openTool('jira_fraud')">🎫 Submit Fraud Ticket →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-primary" onclick="gotoScreen('vin-entry')">← Back to Home</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let currentVin = '';
+  let currentScreen = 'vin-entry';
+
+  // ─── URL PATTERNS ──────────────────────────────────────────────────────────
+  // Each tool key maps to a function that returns the best URL given a VIN.
+  // Where a tool has a known VIN search param we embed it directly;
+  // where the URL structure is unknown we open the tool's home and show a
+  // toast telling the user the VIN is already copied to their clipboard.
+  const TOOL_URLS = {
+    // ── CVNACORP platforms ──
+    cargo:        vin => `https://cargo.cvnacorp.com/dashboard`,  // copy+toast — paste VIN in search bar
+    carli:        vin => `https://carli.cvnacorp.com/home`,
+    cam:          vin => `https://carma.cvnacorp.com/stc-acquisition-manager/home`,
+    carma:        vin => `https://carma.cvnacorp.com/research/`,
+    carma_lien:   vin => `https://carma.cvnacorp.com/research/`,
+    carma_titles: vin => `https://carma.cvnacorp.com/title/search/`,
+    vinni:        vin => `https://cargo.cvnacorp.com/dashboard`,  // copy+toast
+    sas_app:      vin => `https://safeandsecure.cvnacorp.com/signin`,
+    loc_center:   vin => `https://locationcenter.cvnacorp.com/locations`,
+    dmp:          vin => `https://auth-partners.carvana.com/u/login?state=hKFo2SBZT3MzbHo1ZTdEZzVXUVJpNFZhMWxsSmozSFEyTUhSa6Fur3VuaXZlcnNhbC1sb2dpbqN0aWTZIC1YdVo5RlZsZFF2bXo5ZUlxSmthLXVfRjlYQjBFMFlho2NpZNkgSG5sZDV4aXE2cFFvWEs5YmNJWGhTUlVadXdMYk5hZWI`,
+    // ── SSRS ──
+    wims:         vin => `https://ssrsprod/reports/report/Operations%20Analytics/Wholesale/What%20Is%20This%20Car?VIN=${vin}`,
+    ssrs_lookup:  vin => `https://ssrsprod/reports/report/Operations%20Analytics/Inventory/Vehicle%20Lookup?VIN=${vin}`,
+    // ── Tableau ──
+    ir2:          vin => `https://tableau.carvana.net/#/site/Carvana/views/InventoryScanAccuracyDashboard/Details/7eddc1b5-a793-4d59-85fc-7c1f8116bc91/31excludesNeverScanned-Stephanie?:iid=1`,
+    tableau_inv:  vin => `https://tableau.carvana.net/#/site/Carvana/views/InventoryScanAccuracyDashboard/Details/7eddc1b5-a793-4d59-85fc-7c1f8116bc91/31excludesNeverScanned-Stephanie?:iid=1`,
+    tableau_wind: vin => `https://tableau.carvana.net/#/site/Carvana/views/InventoryWindshield2_0/RiskonnectData?:iid=2`,
+    tableau_3p:   vin => `https://tableau.carvana.net/#/site/Carvana/views/BrokerageOverviewReporting/3rdPartyTransport-VehiclesInTransit?:iid=1`,
+    tableau_tw:   vin => `https://tableau.carvana.net/#/site/Carvana/views/InventoryWindshield2_0/RiskonnectData?:iid=2`,
+    tableau_stock:vin => `https://tableau.carvana.net/#/site/Carvana/views/StockStatusandSaleLookUp/LookUp?:iid=1`,
+    // ── External ──
+    towbook:      vin => `https://app.towbook.com/Security/Login.aspx?ReturnUrl=%2f`,
+    auctiontrac:  vin => `https://auctiontrac.adesa.com/`,
+    manheim:      vin => `https://site.manheim.com/`,
+    autocheck:    vin => `https://appinv.coexist.local/InventoryManagement/VehicleHistoryReport.aspx?vin=${vin}`,
+    add123:       vin => `https://login.add123.com/#/`,
+    nhtsa:        vin => `https://vpic.nhtsa.dot.gov/decoder/Decoder?VIN=${vin}`,
+    carfax:       vin => `https://www.carfax.com/VehicleHistory/p/Report.cfx?partner=DEV_0&vin=${vin}`,
+    // ── Jira ──
+    jira_arb:     vin => `https://jira.carvana.com/issues/?jql=text+%7E+%22${vin}%22`,
+    jira_vnf:     vin => `https://jira.carvana.com/servicedesk/customer/portal/27/create/840`,
+    jira_fraud:   vin => `https://jira.carvana.com/servicedesk/customer/portal/21/create/3721`,
+    jira_imp:     vin => `https://jira.carvana.com/servicedesk/customer/portal/21`,
+    jira_vmt:     vin => `https://jira.carvana.com/servicedesk/customer/portal/27`,
+    rfid:         vin => `https://safeandsecure.cvnacorp.com/signin`,
+    genetec:      vin => `https://safeandsecure.cvnacorp.com/signin`,
+  }
+
+  // Tools where the URL has no VIN slot — we open the site AND copy VIN to clipboard
+    const COPY_ONLY_TOOLS = new Set(['cargo','towbook','auctiontrac','manheim','jira_imp','jira_vmt','jira_vnf','jira_fraud','rfid','sas_app','genetec','loc_center','tableau_inv','tableau_wind','tableau_stock','tableau_3p','tableau_tw','ir2','carli','cam','carma','carma_lien','carma_titles','dmp','add123']);
+
+  /**
+   * openTool(key) — called by every resource button/link.
+   * Builds the URL with the live VIN, copies VIN to clipboard if needed,
+   * shows a toast, then opens the tab.
+   */
+  function openTool(key) {
+    const urlFn = TOOL_URLS[key];
+    if (!urlFn) { console.warn('Unknown tool key:', key); return; }
+
+    const vin = currentVin || '';
+    const url = urlFn(vin);
+
+    // Always re-copy VIN to clipboard on every click
+    if (vin) {
+      navigator.clipboard.writeText(vin).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = vin; document.body.appendChild(ta);
+          ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch(e) {}
+      });
+      // Flash the banner copy indicator to confirm re-copy
+      const indicator = document.querySelector('#vin-ready-banner .copy-indicator');
+      if (indicator) {
+        indicator.textContent = '📋 Re-copied! Ctrl+V to paste';
+        indicator.style.borderColor = 'rgba(0,174,224,0.5)';
+        indicator.style.color = '#00aee0';
+        setTimeout(() => {
+          if (indicator) {
+            indicator.textContent = '📋 Copied — just Ctrl+V to paste';
+            indicator.style.borderColor = 'rgba(39,174,96,0.3)';
+            indicator.style.color = '#4ade80';
+          }
+        }, 2000);
+      }
+    }
+
+    const needsCopy = COPY_ONLY_TOOLS.has(key) && vin;
+    showToast(key, vin, needsCopy);
+    window.open(url, '_blank');
+  }
+
+  // ─── TOAST ─────────────────────────────────────────────────────────────────
+  function showToast(key, vin, needsCopy) {
+    const existing = document.getElementById('vin-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'vin-toast';
+    toast.style.cssText = `
+      position:fixed; bottom:24px; right:24px; z-index:9999;
+      background:var(--carvana-navy); color:white;
+      padding:14px 18px; border-radius:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.3);
+      font-family:'DM Sans',sans-serif; font-size:13px;
+      display:flex; align-items:center; gap:12px;
+      animation: slideUp 0.25s ease;
+      max-width: 340px;
+    `;
+
+    const msg = vin
+      ? (needsCopy
+          ? `<strong style="color:var(--carvana-blue)">${vin}</strong> copied — paste it into the search bar`
+          : `Opened with VIN <strong style="color:var(--carvana-blue)">${vin}</strong> pre-filled`)
+      : 'No VIN entered — opening tool home page';
+
+    toast.innerHTML = `<span style="font-size:20px">${needsCopy ? '📋' : '🔗'}</span><span>${msg}</span>`;
+    document.body.appendChild(toast);
+
+    // Add keyframe once
+    if (!document.getElementById('toast-style')) {
+      const s = document.createElement('style');
+      s.id = 'toast-style';
+      s.textContent = `@keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }`;
+      document.head.appendChild(s);
+    }
+
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3500);
+  }
+
+  // ─── VIN INPUT ─────────────────────────────────────────────────────────────
+  function onVinInput(el) {
+    let val = el.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '');
+    el.value = val;
+    const len = val.length;
+    const counter = document.getElementById('vin-counter');
+    counter.textContent = `${len} / 17 characters`;
+    counter.className = 'vin-counter' + (len === 17 ? ' valid' : '');
+    el.className = 'vin-input' + (len === 17 ? ' valid' : len > 17 ? ' error' : '');
+    document.getElementById('vin-error').style.display = 'none';
+    // Auto-copy to clipboard the moment a valid 17-char VIN is entered
+    if (len === 17) {
+      navigator.clipboard.writeText(val).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val; document.body.appendChild(ta);
+          ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch(e) {}
+      });
+      showVinReadyBanner(val);
+    } else {
+      hideVinReadyBanner();
+    }
+  }
+
+  function startResearch() {
+    const val = document.getElementById('vin-input').value.trim().toUpperCase();
+    if (val.length !== 17) {
+      const err = document.getElementById('vin-error');
+      err.textContent = 'Please enter a valid 17-character VIN before starting research.';
+      err.style.display = 'block';
+      document.getElementById('vin-input').className = 'vin-input error';
+      return;
+    }
+    currentVin = val;
+    updateVinDisplay(val);
+    showVinReadyBanner(val);
+    gotoScreen('initial-check');
+  }
+
+  function updateVinDisplay(vin) {
+    document.getElementById('sidebar-vin').innerHTML =
+      `<span style="color:var(--carvana-blue);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;letter-spacing:0.04em">${vin}</span>`;
+    document.getElementById('summary-vin-display').textContent = vin;
+    // Refresh all data-tool buttons so their title reflects new VIN
+    document.querySelectorAll('[data-tool]').forEach(el => {
+      const key = el.getAttribute('data-tool');
+      el.title = `Open ${key} — VIN ${vin} will be pre-filled or copied`;
+    });
+  }
+
+  function jumpTo(screen) {
+    // Quick-reference cards: if no VIN entered, still navigate but flag it
+    gotoScreen(screen);
+  }
+
+  // ─── NAVIGATION ────────────────────────────────────────────────────────────
+  function gotoScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    const target = document.getElementById('screen-' + name);
+    if (target) { target.classList.add('active'); currentScreen = name; }
+    const sidebarItem = document.querySelector(`.sidebar-item[data-screen="${name}"]`);
+    if (sidebarItem) sidebarItem.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showDecision(btn, resultId) {
+    const node = btn.closest('.decision-node');
+    node.querySelectorAll('.decision-result').forEach(r => r.classList.remove('show'));
+    const result = document.getElementById(resultId);
+    if (result) result.classList.add('show');
+  }
+
+  function toggleCheck(el) { el.classList.toggle('checked'); }
+
+  function setResolution(text) {
+    document.getElementById('resolution-text').textContent = text;
+    document.getElementById('resolution-display').style.display = 'block';
+  }
+
+  function copyNotes() {
+    const notes = document.getElementById('research-notes').value;
+    const resolution = document.getElementById('resolution-text').textContent;
+    const fullText = `VIN Research Notes — ${currentVin}\nDate: ${new Date().toLocaleDateString()}\nResolution: ${resolution || 'Not set'}\n\n${notes}`;
+    navigator.clipboard.writeText(fullText).then(() => {
+      showToast('notes', '', false);
+      const t = document.getElementById('vin-toast');
+      if (t) t.querySelector('span:last-child').textContent = 'Research notes copied to clipboard';
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = fullText; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+  }
+
+  function resetTool() {
+    currentVin = '';
+    document.getElementById('vin-input').value = '';
+    document.getElementById('vin-input').className = 'vin-input';
+    document.getElementById('vin-counter').textContent = '0 / 17 characters';
+    document.getElementById('vin-counter').className = 'vin-counter';
+    document.getElementById('sidebar-vin').innerHTML = '<span class="vin-display-empty">Not entered yet</span>';
+    hideVinReadyBanner();
+    document.getElementById('summary-vin-display').textContent = '—';
+    document.getElementById('research-notes').value = '';
+    document.getElementById('resolution-display').style.display = 'none';
+    document.querySelectorAll('.check-item').forEach(c => c.classList.remove('checked'));
+    document.querySelectorAll('.decision-result').forEach(r => r.classList.remove('show'));
+    gotoScreen('vin-entry');
+  }
+
+  // ── VIN READY BANNER ────────────────────────────────────────────────────────
+  function showVinReadyBanner(vin) {
+    let banner = document.getElementById('vin-ready-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'vin-ready-banner';
+      banner.style.cssText = `
+        position: fixed;
+        top: 60px;
+        left: 0; right: 0;
+        z-index: 200;
+        background: linear-gradient(90deg, #0d2240 0%, #1a3a5c 100%);
+        border-bottom: 2px solid #00aee0;
+        padding: 10px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        color: white;
+        animation: slideDown 0.2s ease;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      `;
+      if (!document.getElementById('banner-style')) {
+        const s = document.createElement('style');
+        s.id = 'banner-style';
+        s.textContent = `
+          @keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+          #vin-ready-banner .vin-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 700;
+            color: #00aee0;
+            letter-spacing: 0.08em;
+            background: rgba(0,174,224,0.12);
+            border: 1px solid rgba(0,174,224,0.3);
+            padding: 4px 12px;
+            border-radius: 6px;
+          }
+          #vin-ready-banner .copy-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(39,174,96,0.15);
+            border: 1px solid rgba(39,174,96,0.3);
+            color: #4ade80;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+          }
+          #vin-ready-banner .banner-tip {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            margin-left: auto;
+          }
+          #vin-ready-banner .tool-quick-btns {
+            display: flex;
+            gap: 6px;
+            margin-left: auto;
+            flex-wrap: wrap;
+          }
+          #vin-ready-banner .qbtn {
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'DM Sans', sans-serif;
+            white-space: nowrap;
+          }
+          #vin-ready-banner .qbtn:hover {
+            background: rgba(0,174,224,0.25);
+            border-color: rgba(0,174,224,0.5);
+          }
+        `;
+        document.head.appendChild(s);
+      }
+      document.body.appendChild(banner);
+    }
+    banner.innerHTML = `
+      <span style="font-size:16px">✅</span>
+      <span style="color:rgba(255,255,255,0.6);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em">Active VIN</span>
+      <span class="vin-badge">${vin}</span>
+      <span class="copy-indicator">📋 Copied — just Ctrl+V to paste</span>
+      <div class="tool-quick-btns">
+        <button class="qbtn" onclick="openTool('cargo')">🚚 CarGo</button>
+        <button class="qbtn" onclick="openTool('cam')">📁 CAM</button>
+        <button class="qbtn" onclick="openTool('carma')">🗂️ Carma</button>
+        <button class="qbtn" onclick="openTool('carli')">🏭 Carli</button>
+        <button class="qbtn" onclick="openTool('ir2')">📊 IR 2.0</button>
+        <button class="qbtn" onclick="openTool('jira_arb')">⚖️ Jira</button>
+        <button class="qbtn" onclick="openTool('autocheck')">🔍 AutoCheck</button>
+        <button class="qbtn" onclick="openTool('nhtsa')">🔢 NHTSA</button>
+      </div>
+    `;
+    banner.style.display = 'flex';
+    // Push main layout down so content isn't hidden behind banner
+    document.querySelector('.layout').style.marginTop = '44px';
+  }
+
+  function hideVinReadyBanner() {
+    const banner = document.getElementById('vin-ready-banner');
+    if (banner) banner.style.display = 'none';
+    document.querySelector('.layout').style.marginTop = '0';
+  }
+
+  // Also re-copy VIN every single time a tool button is clicked
+  const _origOpenTool = openTool;
+</script>
+</body>
+</html>
